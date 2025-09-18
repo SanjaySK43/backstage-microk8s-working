@@ -1,0 +1,97 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: sample-python-system
+  description: Sample Python FastAPI System with monitoring
+spec:
+  owner: developers
+  domain: default
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: sample-python-api
+  description: Sample Python FastAPI Service with Prometheus metrics
+  annotations:
+    github.com/project-slug: SanjaySK43/sample-python-api
+    backstage.io/techdocs-ref: dir:.
+    prometheus.io/rule: |
+      - alert: ApiHighErrorRate
+        expr: |
+          (
+            rate(http_requests_total{status_code!~"2.."}[5m])
+            /
+            rate(http_requests_total[5m])
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate detected"
+    grafana/dashboard-selector: "python-api-dashboard"
+    grafana/overview-dashboard: "http://localhost:3001/d/b563cfc2-439d-45ee-94b5-8971e275e29b/python-api-metrics"
+spec:
+  type: service
+  lifecycle: experimental
+  owner: developers
+  system: sample-python-system
+  providesApis:
+    - sample-python-api
+  dependsOn:
+    - resource:prometheus
+    - resource:grafana
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: sample-python-api
+  description: Sample Python FastAPI
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: developers
+  system: sample-python-system
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: Sample Python API
+      version: 1.0.0
+    paths:
+      /:
+        get:
+          summary: Welcome message
+          responses:
+            '200':
+              description: Success
+      /health:
+        get:
+          summary: Health check
+          responses:
+            '200':
+              description: Healthy
+      /metrics:
+        get:
+          summary: Prometheus metrics
+          responses:
+            '200':
+              description: Metrics data
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: prometheus
+  description: Prometheus monitoring server
+spec:
+  type: monitoring
+  owner: developers
+  system: sample-python-system
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: grafana
+  description: Grafana dashboard server
+spec:
+  type: dashboard
+  owner: developers
+  system: sample-python-system

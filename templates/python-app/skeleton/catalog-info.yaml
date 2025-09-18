@@ -1,0 +1,53 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description }}
+  annotations:
+    github.com/project-slug: ${{ values.destination.owner + "/" + values.destination.repo }}
+    backstage.io/techdocs-ref: dir:.
+    prometheus.io/scrape: 'true'
+    prometheus.io/port: '${{ values.port }}'
+    prometheus.io/path: '/metrics'
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.destination.owner }}
+  system: python-services
+  providesApis:
+    - ${{ values.component_id }}-api
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: ${{ values.component_id }}-api
+  description: API for ${{ values.component_id }}
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: ${{ values.destination.owner }}
+  system: python-services
+  definition: |
+    openapi: 3.0.0
+    info:
+      title: ${{ values.component_id | title }} API
+      version: 1.0.0
+      description: ${{ values.description }}
+    servers:
+      - url: http://localhost:${{ values.port }}
+        description: Development server
+    paths:
+      /health:
+        get:
+          summary: Health check endpoint
+          responses:
+            '200':
+              description: Service is healthy
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      status:
+                        type: string
+                        example: "healthy"

@@ -1,0 +1,39 @@
+---
+# https://backstage.io/docs/features/software-catalog/descriptor-format#kind-user
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: guest
+spec:
+  memberOf: [guests]
+---
+# GitHub User for authentication
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: SanjaySK43
+  annotations:
+    github.com/user-login: SanjaySK43
+spec:
+  profile:
+    displayName: Sanjay SK
+    email: kulakarnisanju111@gmail.com
+  memberOf: [developers]
+---
+# https://backstage.io/docs/features/software-catalog/descriptor-format#kind-group
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: guests
+spec:
+  type: team
+  children: []
+---
+# Developers group for GitHub users
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: developers
+spec:
+  type: team
+  children: []
